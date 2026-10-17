@@ -1,0 +1,20 @@
+services:
+  portfolio:
+    image: spandana-portfolio:${IMAGE_TAG:-latest}
+    build: .
+    container_name: spandana-portfolio
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-3002}:80"
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
