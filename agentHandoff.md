@@ -91,5 +91,23 @@ under `/tmp/spandana-portfolio-qa`; they are not production dependencies.
 
 ## Verification record
 
-Deployment, webhook delivery, browser checks, and rollback verification are recorded
-below after setup is completed. Consult Jenkins build artifacts for each subsequent release.
+Setup verification on 2026-10-17:
+
+- Real GitHub push deliveries returned HTTP 200 and started Jenkins with the
+  cause `Started by GitHub push by dheerajgajula02`.
+- Chromium checks at 320, 390, 768, and 1440 px: no horizontal overflow,
+  no browser JavaScript errors, no automated WCAG A/AA violations. Mobile menu
+  links and Escape-to-close were exercised; desktop and mobile screenshots reviewed.
+- Mobile typography, project previews, and 44 px navigation/contact targets
+  were refined specifically for narrow screens.
+- An isolated rollback integration test deliberately supplied an incorrect
+  revision and verified the exact original container was restored and serving.
+- GCP Nginx configuration validated and reloaded; HTTPS certificate issued
+  for the apex domain, expiring 2027-01-15, with Certbot renewal timer active.
+- Cloudflare rejects the default `Python-urllib` user agent with error 1010.
+  Smoke tests identify themselves as `Spandana-Deployment-Check/1.0`; keep this
+  explicit agent on every request, including negative-path checks.
+- Jenkins explicitly obtains `GIT_COMMIT` from `git rev-parse HEAD` because
+  this controller does not export the revision automatically from checkout.
+
+Consult Jenkins build artifacts and `/version.json` for the current deployed release.

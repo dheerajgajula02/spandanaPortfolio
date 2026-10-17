@@ -7,6 +7,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+HEADERS = {'User-Agent': 'Spandana-Deployment-Check/1.0', 'Cache-Control': 'no-cache'}
 
 def check(base, revision=None):
     paths = [('/healthz', b'ok'), ('/', b'Spandana'), ('/styles.css', b'--paper'),
@@ -15,7 +16,7 @@ def check(base, revision=None):
     if revision:
         paths.append(('/version.json', revision.encode()))
     for path, expected in paths:
-        request = Request(base.rstrip('/') + path, headers={'Cache-Control': 'no-cache'})
+        request = Request(base.rstrip('/') + path, headers=HEADERS)
         try:
             response = urlopen(request, timeout=12)
         except HTTPError as error:
@@ -26,12 +27,12 @@ def check(base, revision=None):
                 raise ValueError(f'Unexpected response for {path}')
             if path == '/' and not response.headers.get('Content-Security-Policy'):
                 raise ValueError('Missing Content-Security-Policy')
-    for path in ('/.git/config', '/missing-file.js'):
+    for path, allowed in [('/.git/config', (403, 404)), ('/missing-file.js', (404,))]:
         try:
-            with urlopen(base.rstrip('/') + path, timeout=12) as response:
+            with urlopen(Request(base.rstrip('/') + path, headers=HEADERS), timeout=12) as response:
                 raise ValueError(f'Unexpected public response for {path}: {response.status}')
         except HTTPError as error:
-            if error.code not in (403, 404):
+            if error.code not in allowed:
                 raise
 
 
