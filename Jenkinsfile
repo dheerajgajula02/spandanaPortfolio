@@ -24,6 +24,9 @@ pipeline {
             steps {
                 deleteDir()
                 checkout scm
+                script {
+                    env.GIT_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
+                }
                 sh 'git --no-pager log -1 --format="%h %s"'
             }
         }

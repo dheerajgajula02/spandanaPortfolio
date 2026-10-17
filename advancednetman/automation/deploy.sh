@@ -23,7 +23,7 @@ rollback() {
     if [ "$PROMOTED" != true ]; then
         echo 'Promotion failed; restoring the previous container.' >&2
         if [ "$NEW_ATTEMPTED" = true ]; then
-            docker logs --tail 40 "$CONTAINER_NAME" >&2 2>/dev/null || true
+            docker logs --tail 10 "$CONTAINER_NAME" >&2 2>/dev/null || true
             docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
         fi
         if [ "$OLD_PRESENT" = true ]; then

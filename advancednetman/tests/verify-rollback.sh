@@ -11,8 +11,9 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
-docker run -d --name "$TEST_NAME" -p 127.0.0.1::80 "$IMAGE" >/dev/null
-PORT=$(docker inspect --format '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' "$TEST_NAME")
+PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
+# An explicit port matches production; Docker may reassign a random port on restart.
+docker run -d --name "$TEST_NAME" -p "127.0.0.1:$PORT:80" "$IMAGE" >/dev/null
 python3 advancednetman/automation/smoke.py "http://127.0.0.1:$PORT"
 ORIGINAL=$(docker inspect --format '{{.Id}}' "$TEST_NAME")
 
