@@ -1,7 +1,8 @@
 # Spandana R S — Portfolio
 
 A simple, responsive portfolio for Spandana R S, built from her supplied resume.
-Original warm ivory and forest green design; semantic HTML, CSS, and a little
+Professional navy and teal design focused on backend, cloud, and serverless
+engineering; semantic HTML, CSS, and a little
 JavaScript. No application framework, Node build step, database, or contact-form
 service is required. Contact links open email, LinkedIn, and GitHub directly.
 
@@ -60,8 +61,9 @@ operations and [agentHandoff.md](agentHandoff.md) for the next agent's context.
 
 ## Content notes
 
-Employment dates and qualifications follow the supplied resume. The Food Studio
-and Post Office artwork are original concept illustrations, labelled as previews;
-project links lead to their actual source repositories. The resume's visible
+Employment dates and qualifications follow the supplied resume. The current
+Software Engineer title and recent Carrier contributions follow the user’s
+October 2026 update; the downloadable resume remains the supplied PDF. The hero architecture is explicitly illustrative; project links lead to their
+actual source repositories. The resume's visible
 email address is used rather than its incorrect embedded `mailto` annotation.
 The fonts are served by Google Fonts, with system fallbacks if unavailable.
