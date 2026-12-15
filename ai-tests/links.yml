@@ -1,0 +1,26 @@
+# AI tests for spandana-rs.com. One file = one suite, written in plain English: an AI opens the website in a fresh
+# browser, does the steps like a visitor, and a judge model checks every "expect" line.
+# Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+suite: Links
+about: The résumé and the contact links work.
+order: 20
+
+tests:
+- name: Résumé opens
+  steps:
+  - Find the "Download résumé" link at the top of the page
+  - Open the link's address directly (do not click it: it may open a download you cannot see)
+  expect:
+  - The link's address ends in .pdf
+  - A PDF résumé of Spandana R S is shown
+  must_pass: false
+  max_actions: 10
+
+- name: Contact links are right
+  steps:
+  - Click "Let’s talk" at the top of the page
+  - Look at the contact links (do not follow them off the site)
+  expect:
+  - An email link (mailto:) to spandanasreddy528@gmail.com is shown
+  - A LinkedIn link points to linkedin.com/in/spandana-r-s-320935231
+  - A GitHub link points to github.com/Spandana825

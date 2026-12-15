@@ -8,7 +8,7 @@ service is required. Contact links open email, LinkedIn, and GitHub directly.
 
 - **Website:** https://spandana-rs.com
 - **Repository:** https://github.com/dheerajgajula02/spandanaPortfolio
-- **Jenkins:** https://jenkins.dheerajgajula.com/job/others/job/spandana-portfolio-deploy/
+- **Jenkins:** https://jenkins.dheerajgajula.com/job/websites/job/spandana/ (Build + release, Roll back, AI tests)
 
 ## Preview locally
 
@@ -34,30 +34,31 @@ Do not run compose against the production container while Jenkins is deploying.
 1. Edit `index.html` for content, `styles.css` for styling, or `script.js` for
    the mobile menu. Replace `assets/spandana-resume.pdf` to update the resume.
 2. Run `python3 advancednetman/automation/validate.py`.
-3. Commit and push to `main`.
-4. GitHub's push webhook triggers Jenkins, which checks out `main`, validates
-   content, builds a commit-tagged image, tests an isolated candidate, deploys,
-   and checks both the Tailscale origin and public HTTPS URL.
+3. Push a branch: Jenkins builds it in a throwaway builder, runs the checks and
+   the AI tests (`ai-tests/*.yml`) and puts up a preview at
+   `https://spandana-<branch>-int.dhcp.win` (home network / NetBird only) + email.
+4. Merge into `main` (pull request; the Jenkins check must be green): the same
+   build, a staging copy, the AI tests, then the live container on the web
+   server (CT 240, port 3002) is swapped (~2 s, automatic rollback) and
+   https://spandana-rs.com is checked (`/version.json` = the commit).
 
 Jenkins reads the root `Jenkinsfile` from Git, so pipeline changes travel with
-the website. Five-minute SCM polling is a fallback for missed webhook events.
-An unsuccessful promotion restores the previous container. Images are built
-on the deployment host; no external image registry is required.
+the website. Shared pipeline steps: the private repo `jenkins-library`.
+Roll back: Jenkins job `websites/spandana/rollback` (run it again to go forward).
 
 ## Deployment layout
 
 ```text
-GitHub main push
-  → Jenkins /github-webhook/
-  → others/spandana-portfolio-deploy
-  → Docker on debian-12-server-boulder
-  → 100.96.78.56:3002 (Tailscale only)
-  ← GCP Nginx at 100.118.37.46 / 34.134.143.63
+GitHub push (webhook)
+  → Jenkins (home lab, CT 243) → throwaway builder → registry-int.dhcp.win/spandana-portfolio:<commit>
+  → deploy API on the web server CT 240 → container spandana-portfolio, port 3002
+  ← GCP Nginx (34.134.143.63) over NetBird
   ← https://spandana-rs.com (Cloudflare DNS/proxy)
 ```
 
-See [advancednetman/README.md](advancednetman/README.md) for infrastructure
-operations and [agentHandoff.md](agentHandoff.md) for the next agent's context.
+The old pipeline (until 2026-12, built and deployed on boulderserver) is described in
+[advancednetman/README.md](advancednetman/README.md) and [agentHandoff.md](agentHandoff.md);
+its check scripts in `advancednetman/automation/` are still used by `ci/`.
 
 ## Content notes
 
