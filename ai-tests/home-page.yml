@@ -1,0 +1,31 @@
+# AI tests for spandana-rs.com. One file = one suite, written in plain English: an AI opens the website in a fresh
+# browser, does the steps like a visitor, and a judge model checks every "expect" line.
+# Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+suite: Home page
+about: The one-page site loads and says who it is about.
+order: 10
+
+tests:
+- name: Shows who the site is about
+  steps:
+  - Look at the top of the page (do not scroll)
+  expect:
+  - The page names Spandana R S
+  - The big heading says "Behind the scenes." with "Built to deliver."
+  - There is a menu with Experience, Projects and About, and a "Let’s talk" link
+  - The page is not an error page and nothing looks broken
+
+- name: Projects menu shows the selected work
+  steps:
+  - Click "Projects" in the menu
+  - End there (do not click anything else)
+  expect:
+  - The "Selected work" part is shown
+  - The project Food Studio is shown
+
+- name: Experience menu shows the jobs
+  steps:
+  - Click "Experience" in the menu
+  - End there (do not click anything else)
+  expect:
+  - The experience part is shown with the Software Engineer role at Carrier Global

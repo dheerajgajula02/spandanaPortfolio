@@ -1,0 +1,18 @@
+# AI tests for spandana-rs.com. One file = one suite, written in plain English: an AI opens the website in a fresh
+# browser, does the steps like a visitor, and a judge model checks every "expect" line.
+# Edit on the Command Center (AI tests) or here. must_pass: false = a failure only gives yellow.
+# hunt: = a bug hunt: the AI looks around and checks these rules. Finding nothing passes. A bug only counts when the
+# judge agrees and a second AI repeats it from a fresh page; then the test fails (red).
+suite: Bug hunt
+about: The AI looks around and checks that links and dates make sense.
+order: 40
+
+tests:
+- name: Links and dates make sense
+  steps:
+  - Follow the links in the menu, the buttons at the top, the project cards and the contact part, coming back after each one
+  - Read the dates of jobs and studies
+  hunt:
+  - Every link must open a real page or file or jump to the right section (no error page, no "not found", no link that does nothing); links to other websites only need to open (a sign-in page there is fine); email (mailto:) links only need the right address
+  - No job or study may end before it starts, and none may start in the future
+  - The year in the footer (©) must not be in the future
