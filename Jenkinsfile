@@ -27,8 +27,10 @@ properties([
 ])
 
 ciRun(site: SITE, siteName: SITE_NAME, publicUrl: PUBLIC_URL, base: 'main', timeoutMinutes: 60) {
-    // 1) throwaway builder: build, test, push. It is deleted before anything touches the live site.
-    ciBuilder(cpu: 2, memoryMB: 2048) {         // static nginx site: no build step inside the image
+    // 1) build, test, push: on GitHub Actions (.github/workflows/home-build.yml) or on a throwaway builder here, as the
+    //    Command Center says (tab Builds; Jenkins builds it here if GitHub can't). The steps below are the home builder's.
+    ciBuild(site: SITE, repo: REPO, github: 'dheerajgajula02/spandanaPortfolio',
+            cpu: 2, memoryMB: 2048) {           // static nginx site: no build step inside the image
         stage('Checkout') {
             ciCheckout()                        // sets env.REVISION (+ commit details for the email)
         }
