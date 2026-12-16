@@ -1,0 +1,41 @@
+# spandana-rs.com: build + test the image on CircleCI, for the home release.
+# Runs ONLY when the home Jenkins asks for it through the CircleCI API (pipeline definition "home-build", no push trigger), i.e. when the Command Center (tab "Builds")
+# says this site builds on CircleCI; Jenkins names the exact commit. The image goes to ghcr.io (token: project secret GHCR_TOKEN, packages only);
+# our registry fetches it from there. Staging, AI tests, going live and rollback still run at home (see Jenkinsfile).
+# No home secret is used here.
+version: 2.1
+parameters:
+  sha:
+    type: string
+    default: ""
+jobs:
+  image:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Check out the commit Jenkins asked for
+          command: |
+            git checkout -q "<< pipeline.parameters.sha >>"
+            echo "export REVISION=$(git rev-parse HEAD)" >> "$BASH_ENV"
+      - run:
+          name: Check content
+          command: sh ci/validate.sh
+      - run:
+          name: Build image
+          command: docker build --build-arg REVISION="$REVISION" --label org.opencontainers.image.source=https://github.com/dheerajgajula02/spandanaPortfolio -t "spandana-portfolio:$REVISION" -t "ghcr.io/dheerajgajula02/spandana-portfolio:$REVISION" .
+      - run:
+          name: Test candidate
+          command: BUILD_NUMBER=circleci-$CIRCLE_BUILD_NUM sh ci/candidate.sh "spandana-portfolio:$REVISION" "$REVISION"
+      - run:
+          name: Push to ghcr.io
+          command: |
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u dheerajgajula02 --password-stdin
+            for i in 1 2 3; do docker push "ghcr.io/dheerajgajula02/spandana-portfolio:$REVISION" && break; [ "$i" = 3 ] && exit 1; sleep 20; done
+            docker logout ghcr.io
+workflows:
+  home-build:
+    when: << pipeline.parameters.sha >>
+    jobs: [image]
