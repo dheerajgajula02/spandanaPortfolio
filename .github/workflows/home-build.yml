@@ -1,34 +1,39 @@
-# spandana-rs.com: check + build + test the image on GitHub, for the home release.
-# Used when the Command Center (tab "Builds") says this site builds on GitHub Actions: the home Jenkins then waits for
-# this run instead of starting its own builder, and our registry fetches the image from ghcr.io. Staging, AI tests,
-# going live and rollback still run at home (see Jenkinsfile). Free: this repository is public.
-# Runs only on pushes to this repository (never for forks' pull requests); it has no home secrets.
+# spandana-rs.com: build + test the image on GitHub Actions, for the home release.
+# Runs ONLY when the home Jenkins asks for it through the GitHub Actions API (workflow_dispatch with the commit; never on a plain push), i.e. when the Command Center (tab "Builds")
+# says this site builds on GitHub Actions; Jenkins names the exact commit. The image goes to ghcr.io (token: the run's own GITHUB_TOKEN, packages only);
+# our registry fetches it from there. Staging, AI tests, going live and rollback still run at home (see Jenkinsfile).
+# No home secret is used here.
+# Free: this repository is public.
 name: home-build
+run-name: home-build ${{ inputs.sha }}
 on:
-  push:
-    branches: ['**']
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: commit to build (the home Jenkins sets it)
+        required: true
+        type: string
 permissions:
   contents: read
   packages: write
 jobs:
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
-      IMAGE: ghcr.io/dheerajgajula02/spandana-portfolio:${{ github.sha }}
+      REVISION: ${{ inputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
       - name: Check content
         run: sh ci/validate.sh
       - name: Build image
-        run: |
-          docker build --build-arg REVISION=${{ github.sha }} \
-            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
-            -t spandana-portfolio:${{ github.sha }} -t "$IMAGE" .
+        run: docker build --build-arg REVISION="$REVISION" --label org.opencontainers.image.source=https://github.com/dheerajgajula02/spandanaPortfolio -t "spandana-portfolio:$REVISION" -t "ghcr.io/dheerajgajula02/spandana-portfolio:$REVISION" .
       - name: Test candidate
-        run: BUILD_NUMBER=gha-${{ github.run_number }} sh ci/candidate.sh spandana-portfolio:${{ github.sha }} ${{ github.sha }}
+        run: BUILD_NUMBER=gha-${{ github.run_number }} sh ci/candidate.sh "spandana-portfolio:$REVISION" "$REVISION"
       - name: Push to ghcr.io
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE"
+          for i in 1 2 3; do docker push "ghcr.io/dheerajgajula02/spandana-portfolio:$REVISION" && break; [ "$i" = 3 ] && exit 1; sleep 20; done
           docker logout ghcr.io
